@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import net.schedion.app.R
 import net.schedion.app.data.files.FileActions
-import net.schedion.app.data.remote.ContentImageLoader
 import net.schedion.app.data.repository.DownloadsRepository
 import net.schedion.app.domain.model.ContentFile
 
@@ -18,7 +17,6 @@ import net.schedion.app.domain.model.ContentFile
 class FilesViewModel @Inject constructor(
     private val repository: DownloadsRepository,
     private val actions: FileActions,
-    val images: ContentImageLoader,
 ) : ViewModel() {
     val downloads = repository.downloads
     private val messages = Channel<Int>(Channel.BUFFERED)

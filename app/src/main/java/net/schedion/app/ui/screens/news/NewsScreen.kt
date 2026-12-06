@@ -15,11 +15,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import net.schedion.app.R
 import net.schedion.app.ui.components.*
-import net.schedion.app.ui.screens.files.FilesViewModel
 import net.schedion.app.ui.theme.SchedionColors as C
 import net.schedion.app.ui.theme.SchedionDimens as D
 import net.schedion.app.ui.theme.SchedionType as T
@@ -27,7 +29,6 @@ import net.schedion.app.ui.theme.SchedionType as T
 @Composable
 internal fun NewsScreen(
     viewModel: NewsViewModel,
-    files: FilesViewModel,
     onOpenArticle: (String) -> Unit,
     isOffline: Boolean,
     modifier: Modifier = Modifier,
@@ -44,15 +45,27 @@ internal fun NewsScreen(
                 }
         }
     }
-    // Индикатор обновления держится не меньше трёх секунд, как и на расписании
-    val refresh = rememberRefreshHandle { viewModel.refresh() }
-    PullToRefreshBox(isRefreshing = refresh.holding || feed.content.isRefreshing, onRefresh = refresh.onRefresh, modifier = modifier.fillMaxSize()) {
+    PullToRefreshBox(
+        isRefreshing = feed.content.isRefreshing,
+        onRefresh = viewModel::refreshFromNewsScreen,
+        modifier = modifier.fillMaxSize(),
+    ) {
         Column(Modifier.fillMaxSize().padding(start = D.Page, end = D.Page, top = topSpacing()), verticalArrangement = Arrangement.spacedBy(D.L)) {
-            Text(stringResource(R.string.news_title), style = T.Heading)
-            if (isOffline) OfflineBanner(feed.content.savedAt, onRefresh = refresh.onRefresh)
+            Column(verticalArrangement = Arrangement.spacedBy(D.Xs)) {
+                Text(stringResource(R.string.news_title), style = T.Heading)
+                feed.refreshMessage?.let { message ->
+                    Text(
+                        text = stringResource(message),
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        color = C.Secondary,
+                        style = T.Small,
+                    )
+                }
+            }
+            if (isOffline) OfflineBanner(feed.content.savedAt, onRefresh = viewModel::refreshFromNewsScreen)
             UiStateContent(
                 state = feed.content,
-                onRetry = refresh.onRefresh,
+                onRetry = viewModel::refreshFromNewsScreen,
                 modifier = Modifier.weight(1f),
                 scrollFallback = true,
                 showOfflineBanner = false,
@@ -60,13 +73,14 @@ internal fun NewsScreen(
                 isEmpty = { it.items.isEmpty() },
             ) { page ->
                 LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(D.Ml), contentPadding = PaddingValues(bottom = bottom)) {
-                    itemsIndexed(page.items, key = { _, item -> item.slug }) { index, news ->
+                    // Закрепляем верх списка за местом главной новости, чтобы новая карточка была видна сразу.
+                    itemsIndexed(page.items, key = { index, item -> if (index == 0) "featured" else "news:${item.slug}" }) { index, news ->
                         SchedionCard(large = index == 0, onClick = { onOpenArticle(news.slug) }) {
                             if (index == 0) {
                                 news.coverUrl?.let { url ->
                                     RemoteImage(
-                                        url, news.title, files.images,
-                                        Modifier.padding(start = D.Ml, end = D.Ml, top = D.Ml)
+                                        url, news.title,
+                                        modifier = Modifier.padding(start = D.Ml, end = D.Ml, top = D.Ml)
                                             .fillMaxWidth().height(D.NewsCover).clip(RoundedCornerShape(D.CardRadius)),
                                         scale = ContentScale.Crop,
                                         alignment = BiasAlignment(0f, D.NewsCoverVerticalBias),
@@ -83,7 +97,7 @@ internal fun NewsScreen(
                                     horizontalArrangement = Arrangement.spacedBy(D.Ml),
                                     verticalAlignment = Alignment.Top,
                                 ) {
-                                    news.coverUrl?.let { url -> RemoteImage(url, news.title, files.images,
+                                    news.coverUrl?.let { url -> RemoteImage(url, news.title,
                                         Modifier.size(D.NewsThumb).clip(RoundedCornerShape(D.ControlRadius))) }
                                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(D.Xs)) {
                                         Text(news.date, color = C.Muted, style = T.Small)

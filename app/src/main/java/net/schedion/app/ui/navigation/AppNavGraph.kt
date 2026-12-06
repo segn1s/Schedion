@@ -209,7 +209,6 @@ internal fun AppNavGraph(
                     )
                     Screen.News -> NewsScreen(
                         viewModel = newsViewModel,
-                        files = filesViewModel,
                         isOffline = isOffline,
                         onOpenArticle = { slug -> newsViewModel.openArticle(slug); navController.navigateTo(Screen.NewsDetails(slug)) },
                     )
