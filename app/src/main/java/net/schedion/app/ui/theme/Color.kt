@@ -15,6 +15,7 @@ internal object SchedionColors {
     val Primary = Color(0xFF0058D8)
     val PaleBlue = Color(0xFFE5EDF9)
     val Cover = Color(0xFFE9EFF9)
+    val PhotoViewer = Color(0xFF121315)
     val Outline = Color(0xFFD2E1F6)
     val Divider = Color(0xFFE9EEF5)
     val FocusRing = Color(0xFFB2CDF2)

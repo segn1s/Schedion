@@ -106,8 +106,12 @@
     <string name="schedule_choose_source">Выбрать расписание</string>
     <string name="news_load_more">Загрузить ещё</string>
     <string name="news_retry_page">Повторить загрузку следующих новостей</string>
+    <string name="news_refresh_new">Появились новые публикации</string>
+    <string name="news_refresh_updated">Лента обновлена</string>
     <string name="news_image_retry">Не удалось загрузить изображение. Повторить</string>
     <string name="news_article_image">Изображение статьи %1$d</string>
+    <string name="news_photo_position">%1$d из %2$d</string>
+    <string name="news_open_photo">Открыть фото</string>
     <string name="news_source">Открыть источник</string>
     <string name="news_share">Поделиться новостью</string>
     <string name="files_queued">Файл добавлен в загрузки</string>

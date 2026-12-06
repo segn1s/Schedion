@@ -44,7 +44,7 @@ internal object SchedionDimens {
     val SearchRow = 60.dp
     val NewsCover = 200.dp
     val NewsCoverVerticalBias = -0.65f
-    val ArticleCover = 200.dp
+    val ArticleImageMaxHeight = 420.dp
     val NewsThumb = 84.dp
     val DocumentRow = 81.dp
     val FileWidth = 36.dp

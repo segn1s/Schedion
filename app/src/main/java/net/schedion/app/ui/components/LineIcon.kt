@@ -19,7 +19,7 @@ import net.schedion.app.ui.theme.SchedionDimens as D
 
 internal enum class Glyph {
     Calendar, EmptyCalendar, Search, News, Document, Star, FilledStar,
-    Back, Next, Down, Check, Download, Share, External, Remove, Reorder, Bell,
+    Back, Next, Down, Check, Download, Share, External, Remove, Reorder, Bell, Close,
 }
 
 /** Контурные иконки макета на сетке 24 × 24. */
@@ -78,6 +78,10 @@ internal fun LineIcon(
                 Glyph.Next -> outline(9f, 6f, 15f, 12f, 9f, 18f)
                 Glyph.Down -> outline(6f, 9f, 12f, 15f, 18f, 9f)
                 Glyph.Check -> outline(4f, 12f, 9f, 17f, 20f, 6f)
+                Glyph.Close -> {
+                    line(6f, 6f, 18f, 18f)
+                    line(18f, 6f, 6f, 18f)
+                }
                 Glyph.Download -> {
                     line(12f, 3f, 12f, 15f)
                     outline(7f, 11f, 12f, 16f, 17f, 11f)
